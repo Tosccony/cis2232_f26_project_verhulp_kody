@@ -88,3 +88,29 @@ Examples with the sample data:
 | All aircraft, pilot "alex" | 2 flights (1 PASS, 1 FAIL) |
 | Everything blank | all 7 load sheets |
 | From 2026-09-30, To 2026-09-01 | "From must be on or before To." |
+
+---
+## Load Sheets (add, update, delete) ##
+
+The **Load Sheets** menu link lists every load sheet, most recent flight first, and is where the sheets are kept up to date.
+
+| Function | How |
+|---|---|
+| List | All load sheets in a table: flight date, aircraft, pilot, front seats, rear seats, baggage, fuel, total weight, CG and a PASS/FAIL badge |
+| Add | **Add load sheet** opens a form for the 8 entries: flightDate, tailNumber, pilotName, emptyWeight, emptyArm, frontSeatWeight, rearSeatWeight, baggageWeight, fuelLoaded |
+| Update | **Edit** on a row opens the same form filled in; **Save changes** updates that load sheet |
+| Delete | **Delete** on a row, after a confirmation, removes that load sheet |
+
+totalWeight, centreOfGravity and loadStatus are never typed in: they are calculated each time a load sheet is added or updated.
+
+Validation on add and update (the form is shown again with a message under each field that needs fixing, and nothing is saved):
+
+| Field | Rule |
+|---|---|
+| flightDate | Required; yyyy-MM-dd; a real date; not in the future |
+| tailNumber | Required; at most 10 characters |
+| pilotName | Required; at most 100 characters |
+| emptyWeight, emptyArm | A number greater than 0 |
+| frontSeatWeight, rearSeatWeight, baggageWeight, fuelLoaded | A number, 0 or more |
+
+Built with Spring MVC (`LoadSheetController`), Spring Data JPA (`LoadSheet` entity and `LoadSheetRepository`) and Spring Validation (annotations on the entity, plus `LoadSheetValidationBO` for the date check).
