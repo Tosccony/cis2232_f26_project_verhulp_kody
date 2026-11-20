@@ -1,23 +1,63 @@
 package ca.hccis.loadsheet.entity;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
+
 /**
  * One weight and balance load sheet for a single flight (a row of the load_sheet table).
+ * A JPA entity for the crud pages, and the same class the jdbc report reads into. The columns have
+ * the same names as the fields. totalWeight, centreOfGravity and loadStatus are calculated
+ * (LoadSheetBO), so they have no validation.
  *
  * @author Kody Verhulp
  * @since 20261030
  */
+@Entity
+@Table(name = "load_sheet")
 public class LoadSheet {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int loadSheetId;
+
+    @NotBlank(message = "is required")
+    @Pattern(regexp = "^$|\\d{4}-\\d{2}-\\d{2}", message = "must be a date in the form yyyy-MM-dd")
     private String flightDate;
+
+    @NotBlank(message = "is required")
+    @Size(max = 10, message = "can be at most 10 characters")
     private String tailNumber;
+
+    @NotBlank(message = "is required")
+    @Size(max = 100, message = "can be at most 100 characters")
     private String pilotName;
+
+    @Positive(message = "must be greater than 0")
     private double emptyWeight;
+
+    @Positive(message = "must be greater than 0")
     private double emptyArm;
+
+    @PositiveOrZero(message = "can not be negative")
     private double frontSeatWeight;
+
+    @PositiveOrZero(message = "can not be negative")
     private double rearSeatWeight;
+
+    @PositiveOrZero(message = "can not be negative")
     private double baggageWeight;
+
+    @PositiveOrZero(message = "can not be negative")
     private double fuelLoaded;
+
     private double totalWeight;
     private double centreOfGravity;
     private String loadStatus;
