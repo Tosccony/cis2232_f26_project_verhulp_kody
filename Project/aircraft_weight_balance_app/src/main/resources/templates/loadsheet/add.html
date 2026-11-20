@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${loadSheet.loadSheetId == 0} ? 'Add load sheet' : 'Update load sheet')}"></head>
+<body>
+<header th:replace="~{fragments/navHeader :: navbar('loadsheets')}"></header>
+
+<main class="app-main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a th:href="@{/loadsheet}">Load Sheets</a>
+        <span aria-hidden="true">/</span>
+        <span th:text="${loadSheet.loadSheetId == 0} ? 'Add load sheet' : 'Update load sheet'">Add load sheet</span>
+    </nav>
+
+    <div class="page-header">
+        <h1 class="page-title" th:text="${loadSheet.loadSheetId == 0} ? 'Add load sheet' : 'Update load sheet'">Add load sheet</h1>
+        <p class="page-lede">Enter the flight and the loading. The total weight, centre of gravity and status are worked out when the sheet is saved.</p>
+    </div>
+
+    <!--novalidate: the checking is done by Spring Validation on the server, so its messages are the ones shown-->
+    <form class="card filters" th:action="@{/loadsheet/submit}" th:object="${loadSheet}" method="post" novalidate>
+        <input type="hidden" th:field="*{loadSheetId}">
+
+        <p class="form-error" role="alert" th:if="${#fields.hasErrors('*')}">
+            <i class="fas fa-exclamation-circle"></i><span>Please fix the entries marked below.</span>
+        </p>
+
+        <div class="field">
+            <label for="flightDate">Flight date</label>
+            <input type="date" th:field="*{flightDate}" th:attr="aria-invalid=${#fields.hasErrors('flightDate')} ? 'true'">
+            <span class="field-error" th:errors="*{flightDate}">error</span>
+        </div>
+        <div class="field">
+            <label for="tailNumber">Aircraft <span class="unit">tail number</span></label>
+            <input type="text" maxlength="10" placeholder="CGABC" th:field="*{tailNumber}" th:attr="aria-invalid=${#fields.hasErrors('tailNumber')} ? 'true'">
+            <span class="field-error" th:errors="*{tailNumber}">error</span>
+        </div>
+        <div class="field">
+            <label for="pilotName">Pilot</label>
+            <input type="text" maxlength="100" th:field="*{pilotName}" th:attr="aria-invalid=${#fields.hasErrors('pilotName')} ? 'true'">
+            <span class="field-error" th:errors="*{pilotName}">error</span>
+        </div>
+
+        <div class="field">
+            <label for="emptyWeight">Empty weight <span class="unit">lb</span></label>
+            <input type="number" step="any" th:field="*{emptyWeight}" th:attr="aria-invalid=${#fields.hasErrors('emptyWeight')} ? 'true'">
+            <span class="field-error" th:errors="*{emptyWeight}">error</span>
+        </div>
+        <div class="field">
+            <label for="emptyArm">Empty arm <span class="unit">in aft of datum</span></label>
+            <input type="number" step="any" th:field="*{emptyArm}" th:attr="aria-invalid=${#fields.hasErrors('emptyArm')} ? 'true'">
+            <span class="field-error" th:errors="*{emptyArm}">error</span>
+        </div>
+        <div class="field">
+            <label for="frontSeatWeight">Front seats <span class="unit">lb</span></label>
+            <input type="number" step="any" th:field="*{frontSeatWeight}" th:attr="aria-invalid=${#fields.hasErrors('frontSeatWeight')} ? 'true'">
+            <span class="field-error" th:errors="*{frontSeatWeight}">error</span>
+        </div>
+        <div class="field">
+            <label for="rearSeatWeight">Rear seats <span class="unit">lb</span></label>
+            <input type="number" step="any" th:field="*{rearSeatWeight}" th:attr="aria-invalid=${#fields.hasErrors('rearSeatWeight')} ? 'true'">
+            <span class="field-error" th:errors="*{rearSeatWeight}">error</span>
+        </div>
+        <div class="field">
+            <label for="baggageWeight">Baggage <span class="unit">lb</span></label>
+            <input type="number" step="any" th:field="*{baggageWeight}" th:attr="aria-invalid=${#fields.hasErrors('baggageWeight')} ? 'true'">
+            <span class="field-error" th:errors="*{baggageWeight}">error</span>
+        </div>
+        <div class="field">
+            <label for="fuelLoaded">Fuel <span class="unit">US gal</span></label>
+            <input type="number" step="any" th:field="*{fuelLoaded}" th:attr="aria-invalid=${#fields.hasErrors('fuelLoaded')} ? 'true'">
+            <span class="field-error" th:errors="*{fuelLoaded}">error</span>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn btn-primary" th:text="${loadSheet.loadSheetId == 0} ? 'Add load sheet' : 'Save changes'">Save</button>
+            <a class="btn btn-secondary" th:href="@{/loadsheet}">Cancel</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

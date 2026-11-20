@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Load Sheets')}"></head>
+<body>
+<header th:replace="~{fragments/navHeader :: navbar('loadsheets')}"></header>
+
+<main class="app-main">
+    <div class="page-header">
+        <h1 class="page-title">Load Sheets</h1>
+        <p class="page-lede">One load sheet per flight. The total weight, centre of gravity and status are calculated when a sheet is saved.</p>
+    </div>
+
+    <p class="alert alert-success" role="status" th:if="${messageSuccess}">
+        <i class="fas fa-check-circle"></i><span th:text="${messageSuccess}">Load sheet added</span>
+    </p>
+    <p class="alert alert-error" role="alert" th:if="${messageError}">
+        <i class="fas fa-exclamation-circle"></i><span th:text="${messageError}">Could not be found</span>
+    </p>
+
+    <div class="list-actions">
+        <a class="btn btn-primary" th:href="@{/loadsheet/add}"><i class="fas fa-plus"></i>Add load sheet</a>
+    </div>
+
+    <div class="card empty-state" th:if="${#lists.isEmpty(loadSheets)}">
+        <div class="empty-icon"><i class="fas fa-plane"></i></div>
+        <div class="empty-title">No load sheets yet</div>
+        <div class="empty-hint">Use Add load sheet to record the first flight.</div>
+    </div>
+
+    <div class="card" th:unless="${#lists.isEmpty(loadSheets)}">
+        <div class="card-title">All load sheets</div>
+        <div class="card-caption">Most recent flight first. CG is in inches aft of the datum.</div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Flight date</th>
+                    <th>Aircraft</th>
+                    <th>Pilot</th>
+                    <th class="num">Front seats <span class="unit">lb</span></th>
+                    <th class="num">Rear seats <span class="unit">lb</span></th>
+                    <th class="num">Baggage <span class="unit">lb</span></th>
+                    <th class="num">Fuel <span class="unit">US gal</span></th>
+                    <th class="num">Total weight <span class="unit">lb</span></th>
+                    <th class="num">CG <span class="unit">in</span></th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${loadSheets}">
+                    <td th:text="${item.flightDate}"></td>
+                    <td th:text="${item.tailNumber}"></td>
+                    <td th:text="${item.pilotName}"></td>
+                    <td class="num" th:text="${#numbers.formatDecimal(item.frontSeatWeight, 1, 'COMMA', 1, 'POINT')}"></td>
+                    <td class="num" th:text="${#numbers.formatDecimal(item.rearSeatWeight, 1, 'COMMA', 1, 'POINT')}"></td>
+                    <td class="num" th:text="${#numbers.formatDecimal(item.baggageWeight, 1, 'COMMA', 1, 'POINT')}"></td>
+                    <td class="num" th:text="${#numbers.formatDecimal(item.fuelLoaded, 1, 'COMMA', 1, 'POINT')}"></td>
+                    <td class="num" th:text="${#numbers.formatDecimal(item.totalWeight, 1, 'COMMA', 1, 'POINT')}"></td>
+                    <td class="num" th:text="${#numbers.formatDecimal(item.centreOfGravity, 1, 2)}"></td>
+                    <td>
+                        <span class="badge badge-pass" th:if="${item.loadStatus == 'PASS'}"><i class="fas fa-check-circle"></i>PASS</span>
+                        <span class="badge badge-fail" th:unless="${item.loadStatus == 'PASS'}"><i class="fas fa-times-circle"></i>FAIL</span>
+                    </td>
+                    <td>
+                        <div class="row-actions">
+                            <a class="btn btn-secondary btn-small" th:href="@{/loadsheet/edit/{id}(id=${item.loadSheetId})}"><i class="fas fa-pen"></i>Edit</a>
+                            <form th:action="@{/loadsheet/delete/{id}(id=${item.loadSheetId})}" method="post"
+                                  th:attr="onsubmit=|return confirm('Delete the ${item.tailNumber} load sheet for ${item.flightDate}?')|">
+                                <button type="submit" class="btn btn-danger btn-small"><i class="fas fa-trash"></i>Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>
