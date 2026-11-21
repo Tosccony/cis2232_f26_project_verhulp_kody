@@ -29,7 +29,7 @@
 
     <div class="card" th:unless="${#lists.isEmpty(loadSheets)}">
         <div class="card-title">All load sheets</div>
-        <div class="card-caption">Most recent flight first. CG is in inches aft of the datum.</div>
+        <div class="card-caption">Most recent flight first. CG is in inches aft of the datum. Seat weights are on the Edit page.</div>
         <div class="table-wrap">
             <table class="data-table">
                 <thead>
@@ -37,8 +37,6 @@
                     <th>Flight date</th>
                     <th>Aircraft</th>
                     <th>Pilot</th>
-                    <th class="num">Front seats <span class="unit">lb</span></th>
-                    <th class="num">Rear seats <span class="unit">lb</span></th>
                     <th class="num">Baggage <span class="unit">lb</span></th>
                     <th class="num">Fuel <span class="unit">US gal</span></th>
                     <th class="num">Total weight <span class="unit">lb</span></th>
@@ -52,8 +50,6 @@
                     <td th:text="${item.flightDate}"></td>
                     <td th:text="${item.tailNumber}"></td>
                     <td th:text="${item.pilotName}"></td>
-                    <td class="num" th:text="${#numbers.formatDecimal(item.frontSeatWeight, 1, 'COMMA', 1, 'POINT')}"></td>
-                    <td class="num" th:text="${#numbers.formatDecimal(item.rearSeatWeight, 1, 'COMMA', 1, 'POINT')}"></td>
                     <td class="num" th:text="${#numbers.formatDecimal(item.baggageWeight, 1, 'COMMA', 1, 'POINT')}"></td>
                     <td class="num" th:text="${#numbers.formatDecimal(item.fuelLoaded, 1, 'COMMA', 1, 'POINT')}"></td>
                     <td class="num" th:text="${#numbers.formatDecimal(item.totalWeight, 1, 'COMMA', 1, 'POINT')}"></td>

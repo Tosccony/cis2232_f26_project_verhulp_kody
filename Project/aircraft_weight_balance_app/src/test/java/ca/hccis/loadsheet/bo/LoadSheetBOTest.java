@@ -16,12 +16,12 @@ public class LoadSheetBOTest {
     @Test
     public void workedExample() {
         LoadSheet loadSheet = new LoadSheet();
-        loadSheet.setEmptyWeight(1680);
+        loadSheet.setEmptyWeight(1680.0);
         loadSheet.setEmptyArm(39.1);
-        loadSheet.setFrontSeatWeight(340);
-        loadSheet.setRearSeatWeight(190);
-        loadSheet.setBaggageWeight(45);
-        loadSheet.setFuelLoaded(40);
+        loadSheet.setFrontSeatWeight(340.0);
+        loadSheet.setRearSeatWeight(190.0);
+        loadSheet.setBaggageWeight(45.0);
+        loadSheet.setFuelLoaded(40.0);
 
         LoadSheetBO.calculate(loadSheet);
 

@@ -6,6 +6,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -40,23 +41,29 @@ public class LoadSheet {
     @Size(max = 100, message = "can be at most 100 characters")
     private String pilotName;
 
+    @NotNull(message = "is required")
     @Positive(message = "must be greater than 0")
-    private double emptyWeight;
+    private Double emptyWeight;
 
+    @NotNull(message = "is required")
     @Positive(message = "must be greater than 0")
-    private double emptyArm;
+    private Double emptyArm;
 
+    @NotNull(message = "is required")
     @PositiveOrZero(message = "can not be negative")
-    private double frontSeatWeight;
+    private Double frontSeatWeight;
 
+    @NotNull(message = "is required")
     @PositiveOrZero(message = "can not be negative")
-    private double rearSeatWeight;
+    private Double rearSeatWeight = 0.0;
 
+    @NotNull(message = "is required")
     @PositiveOrZero(message = "can not be negative")
-    private double baggageWeight;
+    private Double baggageWeight = 0.0;
 
+    @NotNull(message = "is required")
     @PositiveOrZero(message = "can not be negative")
-    private double fuelLoaded;
+    private Double fuelLoaded;
 
     private double totalWeight;
     private double centreOfGravity;
@@ -94,51 +101,51 @@ public class LoadSheet {
         this.pilotName = pilotName;
     }
 
-    public double getEmptyWeight() {
+    public Double getEmptyWeight() {
         return emptyWeight;
     }
 
-    public void setEmptyWeight(double emptyWeight) {
+    public void setEmptyWeight(Double emptyWeight) {
         this.emptyWeight = emptyWeight;
     }
 
-    public double getEmptyArm() {
+    public Double getEmptyArm() {
         return emptyArm;
     }
 
-    public void setEmptyArm(double emptyArm) {
+    public void setEmptyArm(Double emptyArm) {
         this.emptyArm = emptyArm;
     }
 
-    public double getFrontSeatWeight() {
+    public Double getFrontSeatWeight() {
         return frontSeatWeight;
     }
 
-    public void setFrontSeatWeight(double frontSeatWeight) {
+    public void setFrontSeatWeight(Double frontSeatWeight) {
         this.frontSeatWeight = frontSeatWeight;
     }
 
-    public double getRearSeatWeight() {
+    public Double getRearSeatWeight() {
         return rearSeatWeight;
     }
 
-    public void setRearSeatWeight(double rearSeatWeight) {
+    public void setRearSeatWeight(Double rearSeatWeight) {
         this.rearSeatWeight = rearSeatWeight;
     }
 
-    public double getBaggageWeight() {
+    public Double getBaggageWeight() {
         return baggageWeight;
     }
 
-    public void setBaggageWeight(double baggageWeight) {
+    public void setBaggageWeight(Double baggageWeight) {
         this.baggageWeight = baggageWeight;
     }
 
-    public double getFuelLoaded() {
+    public Double getFuelLoaded() {
         return fuelLoaded;
     }
 
-    public void setFuelLoaded(double fuelLoaded) {
+    public void setFuelLoaded(Double fuelLoaded) {
         this.fuelLoaded = fuelLoaded;
     }
 

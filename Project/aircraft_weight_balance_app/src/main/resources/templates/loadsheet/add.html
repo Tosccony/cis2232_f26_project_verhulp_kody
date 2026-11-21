@@ -13,11 +13,11 @@
 
     <div class="page-header">
         <h1 class="page-title" th:text="${loadSheet.loadSheetId == 0} ? 'Add load sheet' : 'Update load sheet'">Add load sheet</h1>
-        <p class="page-lede">Enter the flight and the loading. The total weight, centre of gravity and status are worked out when the sheet is saved.</p>
+        <p class="page-lede">Enter the flight and the loading. The empty arm is in inches aft of the datum. The total weight, centre of gravity and status are worked out when the sheet is saved.</p>
     </div>
 
     <!--novalidate: the checking is done by Spring Validation on the server, so its messages are the ones shown-->
-    <form class="card filters" th:action="@{/loadsheet/submit}" th:object="${loadSheet}" method="post" novalidate>
+    <form class="card crud-form" th:action="@{/loadsheet/submit}" th:object="${loadSheet}" method="post" novalidate>
         <input type="hidden" th:field="*{loadSheetId}">
 
         <p class="form-error" role="alert" th:if="${#fields.hasErrors('*')}">
@@ -30,7 +30,7 @@
             <span class="field-error" th:errors="*{flightDate}">error</span>
         </div>
         <div class="field">
-            <label for="tailNumber">Aircraft <span class="unit">tail number</span></label>
+            <label for="tailNumber">Aircraft</label>
             <input type="text" maxlength="10" placeholder="CGABC" th:field="*{tailNumber}" th:attr="aria-invalid=${#fields.hasErrors('tailNumber')} ? 'true'">
             <span class="field-error" th:errors="*{tailNumber}">error</span>
         </div>
@@ -46,7 +46,7 @@
             <span class="field-error" th:errors="*{emptyWeight}">error</span>
         </div>
         <div class="field">
-            <label for="emptyArm">Empty arm <span class="unit">in aft of datum</span></label>
+            <label for="emptyArm">Empty arm <span class="unit">in</span></label>
             <input type="number" step="any" th:field="*{emptyArm}" th:attr="aria-invalid=${#fields.hasErrors('emptyArm')} ? 'true'">
             <span class="field-error" th:errors="*{emptyArm}">error</span>
         </div>

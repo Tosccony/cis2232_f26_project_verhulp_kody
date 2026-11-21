@@ -22,8 +22,10 @@ public class LoadSheetTest {
         loadSheet.setFlightDate("2026-09-01");
         loadSheet.setTailNumber("CGKDV");
         loadSheet.setPilotName("Alex Martin");
-        loadSheet.setEmptyWeight(1680);
+        loadSheet.setEmptyWeight(1680.0);
         loadSheet.setEmptyArm(39.1);
+        loadSheet.setFrontSeatWeight(340.0);
+        loadSheet.setFuelLoaded(40.0);
         return loadSheet;
     }
 
@@ -45,9 +47,16 @@ public class LoadSheetTest {
     public void badDateFormatAndNegativeNumbersAreRejected() {
         LoadSheet loadSheet = validLoadSheet();
         loadSheet.setFlightDate("01/09/2026");
-        loadSheet.setEmptyWeight(0);
-        loadSheet.setBaggageWeight(-1);
-        loadSheet.setFuelLoaded(-5);
+        loadSheet.setEmptyWeight(0.0);
+        loadSheet.setBaggageWeight(-1.0);
+        loadSheet.setFuelLoaded(-5.0);
         assertEquals(4, validator.validate(loadSheet).size());
+    }
+
+    @Test
+    public void blankNumberIsRequired() {
+        LoadSheet loadSheet = validLoadSheet();
+        loadSheet.setFuelLoaded(null);
+        assertEquals(1, validator.validate(loadSheet).size());
     }
 }

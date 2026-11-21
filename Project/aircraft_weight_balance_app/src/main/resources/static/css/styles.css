@@ -770,3 +770,21 @@ body:has(.toast) .app-footer-inner {
     font-weight: 600;
     color: var(--critical-text);
 }
+
+/* Add/update form: a grid, so the inputs stay level when a field shows an error message */
+.crud-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    align-items: start;
+    gap: 16px;
+}
+
+.crud-form .form-error,
+.crud-form .actions {
+    grid-column: 1 / -1;
+}
+
+.crud-form .actions {
+    display: flex;
+    gap: 12px;
+}
