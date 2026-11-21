@@ -116,9 +116,11 @@ public class LoadSheetController {
         LoadSheetBO.calculate(loadSheet);
         boolean added = loadSheet.getLoadSheetId() == 0;
         loadSheetRepository.save(loadSheet);
+        //Show the calculated details to the user, not just the status
         redirectAttributes.addFlashAttribute("messageSuccess",
-                "Load sheet " + (added ? "added" : "updated") + ": " + loadSheet.getTailNumber() + " on "
-                        + loadSheet.getFlightDate() + " is " + loadSheet.getLoadStatus());
+                String.format("Load sheet %s: %s on %s. Total weight %,.1f lb, CG %.2f in, %s",
+                        added ? "added" : "updated", loadSheet.getTailNumber(), loadSheet.getFlightDate(),
+                        loadSheet.getTotalWeight(), loadSheet.getCentreOfGravity(), loadSheet.getLoadStatus()));
         return "redirect:/loadsheet";
     }
 

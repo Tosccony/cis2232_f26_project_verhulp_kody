@@ -101,7 +101,7 @@ The **Load Sheets** menu link lists every load sheet, most recent flight first, 
 | Update | **Edit** on a row opens the same form filled in; **Save changes** updates that load sheet |
 | Delete | **Delete** on a row, after a confirmation, removes that load sheet |
 
-totalWeight, centreOfGravity and loadStatus are never typed in: they are calculated each time a load sheet is added or updated.
+totalWeight, centreOfGravity and loadStatus are never typed in: they are calculated each time a load sheet is added or updated, and the confirmation message shows them (for example "Load sheet added: CGKDV on 2026-09-01. Total weight 2,495.0 lb, CG 43.26 in, PASS").
 
 Validation on add and update (the form is shown again with a message under each field that needs fixing, and nothing is saved):
 

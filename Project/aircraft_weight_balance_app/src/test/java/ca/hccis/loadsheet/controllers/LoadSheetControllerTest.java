@@ -23,6 +23,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -79,7 +80,9 @@ public class LoadSheetControllerTest {
 
     @Test
     public void validAddIsCalculatedAndSaved() throws Exception {
-        submit(form()).andExpect(redirectedUrl("/loadsheet"));
+        submit(form()).andExpect(redirectedUrl("/loadsheet"))
+                .andExpect(flash().attribute("messageSuccess",
+                        org.hamcrest.Matchers.containsString("Total weight 2,495.0 lb, CG 43.26 in, PASS")));
 
         ArgumentCaptor<LoadSheet> saved = ArgumentCaptor.forClass(LoadSheet.class);
         verify(repository).save(saved.capture());
