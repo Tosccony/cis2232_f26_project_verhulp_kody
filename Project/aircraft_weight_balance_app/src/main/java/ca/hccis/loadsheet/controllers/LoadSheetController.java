@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 /**
@@ -54,7 +55,7 @@ public class LoadSheetController {
     }
 
     /**
-     * Show the form with a blank load sheet.
+     * Show the form with a blank load sheet. The flight date starts as today.
      *
      * @param model
      * @return the add/update view
@@ -63,7 +64,9 @@ public class LoadSheetController {
      */
     @GetMapping("/add")
     public String add(Model model) {
-        model.addAttribute("loadSheet", new LoadSheet());
+        LoadSheet loadSheet = new LoadSheet();
+        loadSheet.setFlightDate(LocalDate.now().toString());
+        model.addAttribute("loadSheet", loadSheet);
         return "loadsheet/add";
     }
 

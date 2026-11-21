@@ -137,4 +137,12 @@ public class LoadSheetControllerTest {
         when(repository.findById(99)).thenReturn(Optional.empty());
         mockMvc.perform(MockMvcRequestBuilders.get("/loadsheet/edit/99")).andExpect(redirectedUrl("/loadsheet"));
     }
+
+    @Test
+    public void addFormStartsWithTodaysDate() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.get("/loadsheet/add"))
+                .andExpect(view().name("loadsheet/add"))
+                .andExpect(model().attribute("loadSheet", org.hamcrest.Matchers.hasProperty("flightDate",
+                        org.hamcrest.Matchers.is(LocalDate.now().toString()))));
+    }
 }
