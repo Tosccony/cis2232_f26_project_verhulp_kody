@@ -49,7 +49,8 @@ public class LoadSheetBO {
                 + loadSheet.getBaggageWeight() * ARM_BAGGAGE
                 + fuelWeight * ARM_FUEL;
 
-        double centreOfGravity = totalMoment / totalWeight;
+        // Rounded to 0.01 in, as the pages show it, so the API returns and the limits check the same value
+        double centreOfGravity = Math.round(totalMoment / totalWeight * 100) / 100.0;
 
         // Forward limit is 35.0 in up to 1950 lb, then slopes up to 41.0 in at 2550 lb
         double forwardLimit = FORWARD_CG_LIMIT_LIGHT;

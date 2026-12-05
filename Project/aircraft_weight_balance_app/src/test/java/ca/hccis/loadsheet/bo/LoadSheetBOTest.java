@@ -26,7 +26,7 @@ public class LoadSheetBOTest {
         LoadSheetBO.calculate(loadSheet);
 
         assertEquals(2495.0, loadSheet.getTotalWeight(), 0.01);
-        assertEquals(43.26, loadSheet.getCentreOfGravity(), 0.01);
+        assertEquals(43.26, loadSheet.getCentreOfGravity(), 0.0);
         assertEquals("PASS", loadSheet.getLoadStatus());
     }
 }
