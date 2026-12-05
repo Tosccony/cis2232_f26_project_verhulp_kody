@@ -1,7 +1,13 @@
 package ca.hccis.loadsheet.bo;
 
+import ca.hccis.loadsheet.entity.LoadSheet;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
+
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * Validation the annotations on LoadSheet can't do.
@@ -32,5 +38,28 @@ public class LoadSheetValidationBO {
             return "is not a real date";
         }
         return null;
+    }
+
+    /**
+     * Every validation message for a load sheet sent to the REST service or GraphQL: the annotation
+     * checks already in bindingResult, plus the flight date check above (added to bindingResult).
+     *
+     * @param loadSheet     the load sheet that was sent
+     * @param bindingResult the results of the annotation checks
+     * @return field name to message, in field name order (e.g. fuelLoaded: can not be negative);
+     * empty when the load sheet is valid
+     * @author Kody Verhulp
+     * @since 20261204
+     */
+    public static Map<String, String> getErrors(LoadSheet loadSheet, BindingResult bindingResult) {
+        String dateError = validateFlightDate(loadSheet.getFlightDate());
+        if (dateError != null) {
+            bindingResult.rejectValue("flightDate", "flightDate.invalid", dateError);
+        }
+        Map<String, String> errors = new TreeMap<>();
+        for (FieldError error : bindingResult.getFieldErrors()) {
+            errors.merge(error.getField(), error.getDefaultMessage(), (first, second) -> first + "; " + second);
+        }
+        return errors;
     }
 }
