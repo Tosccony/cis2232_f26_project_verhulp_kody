@@ -114,3 +114,101 @@ Validation on add and update (the form is shown again with a message under each 
 | frontSeatWeight, rearSeatWeight, baggageWeight, fuelLoaded | A number, 0 or more |
 
 Built with Spring MVC (`LoadSheetController`), Spring Data JPA (`LoadSheet` entity and `LoadSheetRepository`) and Spring Validation (annotations on the entity, plus `LoadSheetValidationBO` for the date check).
+
+---
+## REST API (Sprint 4) ##
+
+The load sheets can be used by other programs through a REST API. The path follows the class standard, `/api/[Entity]Service/v1/[entities]`:
+
+`http://localhost:8080/api/LoadSheetService/v1/loadSheets`
+
+| Service | Method and path | Success | When it can't be done |
+|---|---|---|---|
+| Get all | `GET /api/LoadSheetService/v1/loadSheets` | 200 OK, most recent flight first | 204 No Content when there are no load sheets |
+| Get one | `GET /api/LoadSheetService/v1/loadSheets/{id}` | 200 OK | 404 Not Found |
+| Add | `POST /api/LoadSheetService/v1/loadSheets` | 201 Created, with the new load sheet's url in the Location header | 400 Bad Request when the data isn't valid |
+| Update | `PUT /api/LoadSheetService/v1/loadSheets/{id}` | 200 OK | 400 Bad Request, 404 Not Found |
+| Delete | `DELETE /api/LoadSheetService/v1/loadSheets/{id}` | 200 OK | 404 Not Found |
+
+Add and update use the same rules as the Load Sheets form (see the validation table above). Invalid data is not saved, and the 400 response has a message for each field:
+
+```json
+{
+  "title": "Invalid load sheet",
+  "status": 400,
+  "detail": "The load sheet was not saved: 3 field(s) are not valid.",
+  "errors": {
+    "flightDate": "can not be in the future",
+    "fuelLoaded": "can not be negative",
+    "pilotName": "is required"
+  }
+}
+```
+
+- totalWeight, centreOfGravity and loadStatus are always calculated by the service; values sent for them are ignored.
+- A post always adds a new load sheet (any loadSheetId sent is ignored); an update uses the id in the path.
+- A body that isn't JSON, or a number sent as text (`"fuelLoaded": "full"`), also gets 400 Bad Request with a message.
+
+Example body for an add (the worked example; the response has totalWeight 2495.0, centreOfGravity 43.26 and loadStatus PASS):
+
+```json
+{"flightDate": "2026-09-01", "tailNumber": "CGKDV", "pilotName": "Alex Martin", "emptyWeight": 1680, "emptyArm": 39.1,
+ "frontSeatWeight": 340, "rearSeatWeight": 190, "baggageWeight": 45, "fuelLoaded": 40}
+```
+
+### Secured service (OAuth) ###
+
+`GET /apisecure/LoadSheetService/v1/loadSheets` returns the load sheets only with a valid Google ID token (a JWT) in the header `Authorization: Bearer <token>`.
+
+| Request | Result |
+|---|---|
+| Valid Google ID token | 200 OK with the load sheets |
+| No token | 401 Unauthorized |
+| Made-up, changed or expired token | 401 Unauthorized; the `WWW-Authenticate` header says why (`invalid_token`) |
+
+`SecurityConfig` checks the token's signature against Google's published keys, that it was issued by Google (`accounts.google.com`), and that it hasn't expired.
+
+To get a Google ID token (it lasts one hour):
+1. Open the Google OAuth 2.0 Playground: https://developers.google.com/oauthplayground
+2. In Step 1, type `openid email profile` in the "Input your own scopes" box, click **Authorize APIs**, and sign in with a Google account.
+3. In Step 2, click **Exchange authorization code for tokens**.
+4. Copy the `id_token` value from the response on the right (not the `access_token`).
+
+### Swagger ###
+
+http://localhost:8080/swagger-ui.html lists every REST service with its response codes, ready to try (**Try it out** → **Execute**). The add and update bodies start filled in with the worked example. For the secured service, click **Authorize**, paste the Google ID token, then try it; without the token it answers 401.
+
+### GraphQL ###
+
+http://localhost:8080/graphiql views and adds load sheets (schema: `src/main/resources/graphql/loadSheet.graphqls`).
+
+```graphql
+{ loadSheets { loadSheetId flightDate tailNumber pilotName totalWeight centreOfGravity loadStatus } }
+
+{ loadSheetById(id: 1) { pilotName totalWeight centreOfGravity loadStatus } }
+
+mutation {
+  createLoadSheet(input: {flightDate: "2026-09-01", tailNumber: "CGKDV", pilotName: "Alex Martin",
+    emptyWeight: 1680, emptyArm: 39.1, frontSeatWeight: 340, rearSeatWeight: 190, baggageWeight: 45, fuelLoaded: 40}) {
+    loadSheetId totalWeight centreOfGravity loadStatus
+  }
+}
+```
+
+createLoadSheet uses the same rules as the form: invalid entries return an error with a message for each field (under `extensions.errors`), and nothing is saved.
+
+### Client application ###
+
+`Project/clients_that_use_web_services/aircraft_weight_balance_rest_client` is a console app for testing the REST services: **V** view all (a table), **O** view one, **A** add, **U** update (press Enter to keep a value), **D** delete. Every call shows the method, url and response code, and the service's messages for a 400 or 404.
+
+Start the web app first, then run `LoadSheetRestClient` in IntelliJ, or from that folder: `mvn -q compile exec:java`. To call a different url, pass it as the program argument, e.g. `-Dexec.args="http://localhost:8081/api/LoadSheetService/v1/loadSheets"`.
+
+### Postman ###
+
+Import `Project/postman/aircraft_weight_balance.postman_collection.json` into Postman. It has 11 requests, each with a check of the response code (add, update and delete use the id of the load sheet the add created). **Run collection** runs them in order. Set the collection variable `googleIdToken` first for the valid-token request; `baseUrl` is `http://localhost:8080`.
+
+### Unit tests ###
+
+`LoadSheetServiceTest` calls the REST services through Spring MVC with a mocked repository (no database): a valid add returns 201 with the calculated values, invalid data returns 400 with the messages and isn't saved, a body that isn't JSON returns 400, and a missing id returns 404. `LoadSheetBOTest` tests the calculation. Run them all with `mvn test`.
+
+Built with Spring Web (`LoadSheetService`, `LoadSheetSecureService`), Spring Security OAuth2 Resource Server (`SecurityConfig`), springdoc-openapi (Swagger) and Spring for GraphQL (`LoadSheetGraphQLController`).
