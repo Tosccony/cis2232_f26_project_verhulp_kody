@@ -1,0 +1,337 @@
+{
+  "info": {
+    "name": "Aircraft Weight and Balance API",
+    "description": "Tests the load sheet REST services (CIS-2232 Sprint 4). Start the web app, then Run collection. The secured request with a valid token needs googleIdToken set first; see the README.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "REST services",
+      "item": [
+        {
+          "name": "Get all load sheets",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"A list of load sheets\", () => pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/LoadSheetService/v1/loadSheets",
+            "description": "200 with every load sheet, most recent flight first (204 if there are none)."
+          }
+        },
+        {
+          "name": "Get one load sheet",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Load sheet 1\", () => pm.expect(pm.response.json().loadSheetId).to.eql(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/LoadSheetService/v1/loadSheets/1",
+            "description": "200 with load sheet 1."
+          }
+        },
+        {
+          "name": "Get one that doesn't exist (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Message names the id\", () => pm.expect(pm.response.json().detail).to.include(\"999\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/LoadSheetService/v1/loadSheets/999",
+            "description": "404 Not Found with a message."
+          }
+        },
+        {
+          "name": "Add a load sheet (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const saved = pm.response.json();",
+                  "pm.test(\"Calculated: 2495 lb, CG 43.26, PASS\", () => {",
+                  "    pm.expect(saved.totalWeight).to.eql(2495);",
+                  "    pm.expect(saved.centreOfGravity).to.be.closeTo(43.26, 0.01);",
+                  "    pm.expect(saved.loadStatus).to.eql(\"PASS\");",
+                  "});",
+                  "pm.test(\"Location header points at the new load sheet\", () => pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/\" + saved.loadSheetId));",
+                  "pm.collectionVariables.set(\"newLoadSheetId\", saved.loadSheetId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/LoadSheetService/v1/loadSheets",
+            "description": "The worked example from the topic document. 201 Created; the body has the new id and the calculated total weight (2495 lb), CG (43.26 in) and PASS. The new id is saved for the update and delete requests.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"flightDate\": \"2026-09-01\",\n  \"tailNumber\": \"CGPST\",\n  \"pilotName\": \"Postman Test\",\n  \"emptyWeight\": 1680,\n  \"emptyArm\": 39.1,\n  \"frontSeatWeight\": 340,\n  \"rearSeatWeight\": 190,\n  \"baggageWeight\": 45,\n  \"fuelLoaded\": 40\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add with invalid data (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
+                  "const errors = pm.response.json().errors;",
+                  "pm.test(\"A message for each bad field\", () => {",
+                  "    pm.expect(errors.flightDate).to.eql(\"can not be in the future\");",
+                  "    pm.expect(errors.pilotName).to.eql(\"is required\");",
+                  "    pm.expect(errors.fuelLoaded).to.eql(\"can not be negative\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/LoadSheetService/v1/loadSheets",
+            "description": "A future date, no pilot and negative fuel. 400 Bad Request with a message for each field; nothing is saved.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"flightDate\": \"2099-01-01\",\n  \"tailNumber\": \"CGPST\",\n  \"pilotName\": \"\",\n  \"emptyWeight\": 1680,\n  \"emptyArm\": 39.1,\n  \"frontSeatWeight\": 340,\n  \"rearSeatWeight\": 190,\n  \"baggageWeight\": 45,\n  \"fuelLoaded\": -5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update the new load sheet (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Recalculated: 2573 lb, FAIL\", () => { pm.expect(pm.response.json().totalWeight).to.eql(2573); pm.expect(pm.response.json().loadStatus).to.eql(\"FAIL\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/LoadSheetService/v1/loadSheets/{{newLoadSheetId}}",
+            "description": "Same load sheet with 53 gal of fuel: 200, recalculated to 2573 lb and FAIL (over 2550 lb).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"flightDate\": \"2026-09-01\",\n  \"tailNumber\": \"CGPST\",\n  \"pilotName\": \"Postman Test\",\n  \"emptyWeight\": 1680,\n  \"emptyArm\": 39.1,\n  \"frontSeatWeight\": 340,\n  \"rearSeatWeight\": 190,\n  \"baggageWeight\": 45,\n  \"fuelLoaded\": 53\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete the new load sheet (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/LoadSheetService/v1/loadSheets/{{newLoadSheetId}}",
+            "description": "200 OK; the load sheet is gone."
+          }
+        },
+        {
+          "name": "Delete it again (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/LoadSheetService/v1/loadSheets/{{newLoadSheetId}}",
+            "description": "It was just deleted, so 404 Not Found."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Secured REST service (OAuth)",
+      "item": [
+        {
+          "name": "Secured: valid Google ID token (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK with a valid token\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apisecure/LoadSheetService/v1/loadSheets",
+            "description": "Paste a Google ID token into the collection variable googleIdToken first (see the README). 200 with the load sheets.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{googleIdToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Secured: no token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401 Unauthorized without a token\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apisecure/LoadSheetService/v1/loadSheets",
+            "description": "No Authorization header: 401 Unauthorized.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Secured: invalid token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401 Unauthorized with an invalid token\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Says the token is invalid\", () => pm.expect(pm.response.headers.get(\"WWW-Authenticate\")).to.include(\"invalid_token\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/apisecure/LoadSheetService/v1/loadSheets",
+            "description": "A made-up token: 401 Unauthorized. The WWW-Authenticate header says why (invalid_token).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "not.a.realtoken",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "googleIdToken",
+      "value": ""
+    },
+    {
+      "key": "newLoadSheetId",
+      "value": ""
+    }
+  ]
+}

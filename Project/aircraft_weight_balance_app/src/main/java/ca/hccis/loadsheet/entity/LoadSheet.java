@@ -1,5 +1,7 @@
 package ca.hccis.loadsheet.entity;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -14,59 +16,79 @@ import jakarta.validation.constraints.Size;
 
 /**
  * One weight and balance load sheet for a single flight (a row of the load_sheet table).
- * A JPA entity for the crud pages, and the same class the jdbc report reads into. The columns have
- * the same names as the fields. totalWeight, centreOfGravity and loadStatus are calculated
- * (LoadSheetBO), so they have no validation.
+ * A JPA entity for the crud pages, the REST services and GraphQL, and the same class the jdbc report
+ * reads into. The columns have the same names as the fields. totalWeight, centreOfGravity and
+ * loadStatus are calculated (LoadSheetBO), so they have no validation. The @Schema notes are for
+ * Swagger: an example value for each entry, and the calculated fields marked read only. The JSON
+ * lists the fields in the same order as the table.
  *
  * @author Kody Verhulp
  * @since 20261030
  */
 @Entity
 @Table(name = "load_sheet")
+@JsonPropertyOrder({"loadSheetId", "flightDate", "tailNumber", "pilotName", "emptyWeight", "emptyArm",
+        "frontSeatWeight", "rearSeatWeight", "baggageWeight", "fuelLoaded", "totalWeight", "centreOfGravity",
+        "loadStatus"})
 public class LoadSheet {
 
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY, description = "Set by the database")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int loadSheetId;
 
     @NotBlank(message = "is required")
     @Pattern(regexp = "^$|\\d{4}-\\d{2}-\\d{2}", message = "must be a date in the form yyyy-MM-dd")
+    @Schema(example = "2026-09-01", description = "Date of the flight (yyyy-MM-dd); not in the future")
     private String flightDate;
 
     @NotBlank(message = "is required")
     @Size(max = 10, message = "can be at most 10 characters")
+    @Schema(example = "CGKDV", description = "Aircraft registration")
     private String tailNumber;
 
     @NotBlank(message = "is required")
     @Size(max = 100, message = "can be at most 100 characters")
+    @Schema(example = "Alex Martin", description = "Pilot in command")
     private String pilotName;
 
     @NotNull(message = "is required")
     @Positive(message = "must be greater than 0")
+    @Schema(example = "1680", description = "Empty weight in lb")
     private Double emptyWeight;
 
     @NotNull(message = "is required")
     @Positive(message = "must be greater than 0")
+    @Schema(example = "39.1", description = "Empty CG arm in inches aft of the datum")
     private Double emptyArm;
 
     @NotNull(message = "is required")
     @PositiveOrZero(message = "can not be negative")
+    @Schema(example = "340", description = "Pilot and front passenger in lb")
     private Double frontSeatWeight;
 
     @NotNull(message = "is required")
     @PositiveOrZero(message = "can not be negative")
+    @Schema(example = "190", description = "Rear passengers in lb")
     private Double rearSeatWeight = 0.0;
 
     @NotNull(message = "is required")
     @PositiveOrZero(message = "can not be negative")
+    @Schema(example = "45", description = "Baggage in lb")
     private Double baggageWeight = 0.0;
 
     @NotNull(message = "is required")
     @PositiveOrZero(message = "can not be negative")
+    @Schema(example = "40", description = "Usable fuel in US gallons")
     private Double fuelLoaded;
 
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY, description = "Calculated: loaded weight in lb")
     private double totalWeight;
+
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY, description = "Calculated: loaded CG in inches aft of the datum")
     private double centreOfGravity;
+
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY, description = "Calculated: PASS or FAIL against the Cessna 172S limits")
     private String loadStatus;
 
     public int getLoadSheetId() {

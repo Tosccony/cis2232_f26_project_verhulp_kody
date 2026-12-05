@@ -1,0 +1,55 @@
+# GraphQL schema for the load sheets. Try it at http://localhost:8080/graphiql
+# Kody Verhulp, 20261204
+
+"One weight and balance load sheet for a single flight"
+type LoadSheet {
+  loadSheetId: Int!
+  "yyyy-MM-dd"
+  flightDate: String
+  tailNumber: String
+  pilotName: String
+  "lb"
+  emptyWeight: Float
+  "inches aft of the datum"
+  emptyArm: Float
+  "lb"
+  frontSeatWeight: Float
+  "lb"
+  rearSeatWeight: Float
+  "lb"
+  baggageWeight: Float
+  "US gallons"
+  fuelLoaded: Float
+  "Calculated: lb"
+  totalWeight: Float
+  "Calculated: inches aft of the datum"
+  centreOfGravity: Float
+  "Calculated: PASS or FAIL"
+  loadStatus: String
+}
+
+"The entries for a new load sheet. Total weight, CG and status are calculated."
+input LoadSheetInput {
+  "yyyy-MM-dd, not in the future"
+  flightDate: String!
+  tailNumber: String!
+  pilotName: String!
+  emptyWeight: Float!
+  emptyArm: Float!
+  frontSeatWeight: Float!
+  rearSeatWeight: Float = 0
+  baggageWeight: Float = 0
+  fuelLoaded: Float!
+}
+
+type Query {
+  "All load sheets, most recent flight first"
+  loadSheets: [LoadSheet!]!
+  "One load sheet, or null if there is no load sheet with that id"
+  loadSheetById(id: Int!): LoadSheet
+}
+
+type Mutation {
+  "Add a load sheet. Invalid entries return an error with a message for each field, and nothing is saved."
+  createLoadSheet(input: LoadSheetInput!): LoadSheet!
+}

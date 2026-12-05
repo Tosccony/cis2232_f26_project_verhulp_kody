@@ -19,6 +19,20 @@
         </a>
     </div>
 
+    <h2 class="section-title">For developers</h2>
+    <div class="link-grid">
+        <a class="card link-card" th:href="@{/swagger-ui.html}">
+            <div class="card-title" th:text="#{label.api.rest}">REST API</div>
+            <div class="card-caption" th:text="#{label.api.rest.description}">description</div>
+            <div class="link-cta">Open Swagger <i class="fas fa-arrow-right"></i></div>
+        </a>
+        <a class="card link-card" th:href="@{/graphiql}">
+            <div class="card-title" th:text="#{label.api.graphql}">GraphQL</div>
+            <div class="card-caption" th:text="#{label.api.graphql.description}">description</div>
+            <div class="link-cta">Open GraphiQL <i class="fas fa-arrow-right"></i></div>
+        </a>
+    </div>
+
     <h2 class="section-title">Cessna 172S limits</h2>
     <div class="tiles">
         <div class="card">
