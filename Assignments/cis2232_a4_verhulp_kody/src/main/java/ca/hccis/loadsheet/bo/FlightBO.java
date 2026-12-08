@@ -82,6 +82,18 @@ public class FlightBO {
         return new FlightDetails(plane.aircraft(), flight.route());
     }
 
+    /**
+     * Turn flights back into json, for the map on the page. Gson uses the api's names for the attributes.
+     *
+     * @param flights the planes
+     * @return the json
+     * @author Kody Verhulp
+     * @since 20261207
+     */
+    public static String toJson(List<Flight> flights) {
+        return gson.toJson(flights);
+    }
+
     static List<Flight> parseFlights(String json) {
         FlightList list = json == null ? null : gson.fromJson(json, FlightList.class);
         if (list == null || list.flights() == null) {
