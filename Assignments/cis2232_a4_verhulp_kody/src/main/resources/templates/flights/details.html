@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Flight details')}"></head>
+<body>
+<header th:replace="~{fragments/navHeader :: navbar('flights')}"></header>
+
+<main class="app-main" th:with="plane=${details?.aircraft()}, route=${details?.route()}">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <!--Back to the same search, when the user came from one-->
+        <a th:if="${param.airport}" th:href="@{/flights/search(airport=${param.airport},distance=${param.distance})}">Live Flights</a>
+        <a th:unless="${param.airport}" th:href="@{/flights}">Live Flights</a>
+        <span aria-hidden="true">/</span>
+        <span th:text="${flight != null} ? ${flight.callsignText()} : 'Flight details'">TSC680</span>
+    </nav>
+
+    <div class="page-header">
+        <h1 class="page-title" th:text="${flight != null} ? 'Flight ' + ${flight.callsignText()} : 'Flight details'">Flight TSC680</h1>
+        <p class="page-lede" th:if="${route != null and route.origin() != null and route.destination() != null}"
+           th:text="${route.origin().city() + ' to ' + route.destination().city()}">Montréal to Lisbon</p>
+    </div>
+
+    <p class="alert alert-error" role="alert" th:if="${messageError}">
+        <i class="fas fa-exclamation-circle"></i><span th:text="${messageError}">Not answering</span>
+    </p>
+
+    <div class="detail-grid">
+        <section class="card" th:if="${plane != null}">
+            <div class="card-title">The plane</div>
+            <div class="card-caption">From adsbdb.com. Photo from airport-data.com.</div>
+            <!--The full size photo isn't always there: use the small one instead-->
+            <img class="plane-photo" th:if="${plane.photo() != null}" th:src="${plane.photo()}"
+                 th:data-small="${plane.photoThumbnail()}" th:alt="${'Photo of ' + plane.registration()}"
+                 onerror="this.onerror = null; this.src = this.dataset.small;">
+            <dl class="detail-list">
+                <dt>Plane</dt><dd th:text="${plane.planeText()}"></dd>
+                <dt>Type code</dt><dd th:text="${plane.typeCode() ?: 'Unknown'}"></dd>
+                <dt>Registration</dt><dd th:text="${plane.registration() ?: 'Unknown'}"></dd>
+                <dt>Owner</dt><dd th:text="${plane.ownerText()}"></dd>
+            </dl>
+        </section>
+
+        <section class="card" th:if="${flight != null}">
+            <div class="card-title">Right now</div>
+            <div class="card-caption">Live data from adsb.fi.</div>
+            <dl class="detail-list">
+                <dt>Altitude</dt><dd th:text="${flight.altitudeText()}"></dd>
+                <dt>Ground speed</dt><dd th:text="${flight.speedText()}"></dd>
+                <dt>Heading</dt><dd th:text="${flight.headingText()}"></dd>
+                <dt>Vertical rate</dt><dd th:text="${flight.verticalRateText()}"></dd>
+                <dt>Squawk code</dt><dd th:text="${flight.squawk() ?: 'Unknown'}"></dd>
+                <dt>Position</dt><dd th:text="${flight.positionText()}"></dd>
+                <dt>Year built</dt><dd th:text="${flight.year() ?: 'Unknown'}"></dd>
+                <dt>Hex code</dt><dd th:text="${flight.hex()}"></dd>
+            </dl>
+            <a class="link-cta" target="_blank" rel="noopener" th:href="@{https://globe.adsb.fi/(icao=${flight.hex()})}">See it on the live map <i class="fas fa-arrow-right"></i></a>
+        </section>
+        <section class="card" th:if="${flight == null and messageError == null}">
+            <div class="card-title">Right now</div>
+            <p>This plane isn't in the air any more.</p>
+        </section>
+    </div>
+
+    <div class="detail-grid">
+        <th:block th:if="${route != null}">
+            <section class="card" th:each="stop : ${ {route.origin(), route.destination()} }" th:if="${stop != null}">
+                <div class="card-title" th:text="${stopStat.first} ? 'From' : 'To'">From</div>
+                <div class="card-caption">The usual route for this flight number.</div>
+                <dl class="detail-list">
+                    <dt>Airport</dt><dd th:text="${stop.name() ?: 'Unknown'}"></dd>
+                    <dt>City</dt><dd th:text="${stop.city() ?: 'Unknown'}"></dd>
+                    <dt>Country</dt><dd th:text="${stop.country() ?: 'Unknown'}"></dd>
+                    <dt>Codes</dt><dd th:text="${(stop.icao() ?: 'Unknown') + ' / ' + (stop.iata() ?: 'Unknown')}"></dd>
+                    <dt>Elevation</dt><dd th:text="${stop.elevationText()}"></dd>
+                    <dt>Position</dt><dd th:text="${stop.latitude() + ', ' + stop.longitude()}"></dd>
+                </dl>
+            </section>
+            <section class="card" th:if="${route.airline() != null}" th:with="airline=${route.airline()}">
+                <div class="card-title">Airline</div>
+                <div class="card-caption">From adsbdb.com.</div>
+                <dl class="detail-list">
+                    <dt>Name</dt><dd th:text="${airline.name() ?: 'Unknown'}"></dd>
+                    <dt>Country</dt><dd th:text="${airline.country() ?: 'Unknown'}"></dd>
+                    <dt>Codes</dt><dd th:text="${(airline.icao() ?: 'Unknown') + ' / ' + (airline.iata() ?: 'Unknown')}"></dd>
+                    <dt>Radio name</dt><dd th:text="${airline.callsign() ?: 'Unknown'}"></dd>
+                </dl>
+            </section>
+        </th:block>
+        <section class="card" th:if="${route == null and messageError == null}">
+            <div class="card-title">Route</div>
+            <p>Unknown. Private and military flights often don't have a route on file.</p>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

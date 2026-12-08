@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Live Flights')}"></head>
+<body>
+<header th:replace="~{fragments/navHeader :: navbar('flights')}"></header>
+
+<main class="app-main">
+    <div class="page-header">
+        <h1 class="page-title">Live Flights</h1>
+        <p class="page-lede">The planes in the air near an airport right now. Pick one to see its photo, its airline and where it's going.</p>
+    </div>
+
+    <form class="card filters" th:action="@{/flights/search}" method="get">
+        <div class="field">
+            <label for="airport">Airport</label>
+            <select id="airport" name="airport">
+                <option th:each="a : ${airports}" th:value="${a.name()}" th:text="${a.city + ' (' + a.name() + ')'}"
+                        th:selected="${a == airport}">Charlottetown (CYYG)</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="distance">Within</label>
+            <select id="distance" name="distance">
+                <option th:each="d : ${distances}" th:value="${d}" th:text="${d + ' nautical miles'}"
+                        th:selected="${d == distance}">100 nautical miles</option>
+            </select>
+        </div>
+        <div class="actions">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i>Find flights</button>
+        </div>
+    </form>
+
+    <p class="alert alert-error" role="alert" th:if="${messageError}">
+        <i class="fas fa-exclamation-circle"></i><span th:text="${messageError}">Not answering</span>
+    </p>
+
+    <!--flights is null before the first search, and empty when nothing was found-->
+    <div class="card empty-state" th:if="${flights != null and #lists.isEmpty(flights)}">
+        <div class="empty-icon"><i class="fas fa-plane"></i></div>
+        <div class="empty-title">No planes there right now</div>
+        <div class="empty-hint">Try a longer distance or a busier airport.</div>
+    </div>
+
+    <div class="card" th:unless="${#lists.isEmpty(flights)}">
+        <div class="card-title" th:text="${#lists.size(flights) + (#lists.size(flights) == 1 ? ' flight' : ' flights') + ' near ' + airport.city}">38 flights near Charlottetown</div>
+        <div class="card-caption">Closest first. Live data from adsb.fi.</div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Flight</th>
+                    <th>Plane</th>
+                    <th>Registration</th>
+                    <th class="num">Altitude</th>
+                    <th class="num">Speed</th>
+                    <th class="num">Distance</th>
+                    <th>Details</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="flight : ${flights}">
+                    <td th:text="${flight.callsignText()}"></td>
+                    <td th:text="${flight.planeText()}"></td>
+                    <td th:text="${flight.registrationText()}"></td>
+                    <td class="num" th:text="${flight.altitudeText()}"></td>
+                    <td class="num" th:text="${flight.speedText()}"></td>
+                    <td class="num" th:text="${flight.distanceText()}"></td>
+                    <td>
+                        <!--A hex code starting with ~ isn't a real one, so it can't be looked up-->
+                        <a class="btn btn-secondary btn-small" th:unless="${#strings.startsWith(flight.hex(), '~')}"
+                           th:href="@{/flights/{hex}(hex=${flight.hex()},airport=${airport.name()},distance=${distance})}"
+                           th:attr="aria-label=${'View flight ' + flight.callsignText()}">View</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>
