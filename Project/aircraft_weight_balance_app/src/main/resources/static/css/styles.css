@@ -119,6 +119,18 @@ a:focus-visible, button:focus-visible {
     border-bottom-color: var(--main-color-bright);
 }
 
+/*Five links fit across a phone*/
+@media (max-width: 480px) {
+    .app-nav {
+        gap: 0;
+    }
+
+    .app-nav a {
+        padding: 0 5px;
+        font-size: 14px;
+    }
+}
+
 /* Page */
 .app-main {
     flex: 1 0 auto;
@@ -787,4 +799,57 @@ body:has(.toast) .app-footer-inner {
 .crud-form .actions {
     display: flex;
     gap: 12px;
+}
+
+/* Live flights: cards of details, side by side when there's room */
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    align-items: start;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.detail-grid .card {
+    margin-bottom: 0;
+}
+
+.plane-photo {
+    display: block;
+    width: 100%;
+    margin-bottom: 16px;
+    border-radius: 8px;
+}
+
+.detail-list {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 20px;
+    margin: 0;
+}
+
+.detail-list dt {
+    color: var(--ink-secondary);
+}
+
+.detail-list dd {
+    margin: 0;
+    font-weight: 500;
+}
+
+/* Live flights map (z-index keeps Leaflet's layers inside the card) */
+.flight-map {
+    position: relative;
+    z-index: 0;
+    height: 480px;
+    border-radius: 8px;
+}
+
+.plane-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: var(--main-color-primary);
+    text-shadow: 0 0 3px #fff, 0 0 3px #fff;
 }

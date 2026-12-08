@@ -1,0 +1,855 @@
+/*-----------------------------------------------------------------------------
+ Aircraft Weight and Balance Sheet: the only stylesheet the app loads.
+ Navy (the team colour) is the header, buttons, links and chart; the pages
+ are light so the cards, tables and chart are easy to read.
+-----------------------------------------------------------------------------*/
+:root {
+    /*Team colour*/
+    --main-color-light: #1B3A5C;
+    --main-color-primary: #1B3A5C;
+    --main-color-dark: #12283F;
+    --main-color-text: #FFFFFF;
+    --main-color-bright: #8FB8DE;
+
+    --page-bg: #F4F6F9;
+    --surface: #FFFFFF;
+    --ink: #14202E;
+    --ink-secondary: #4A5666;
+    --ink-muted: #6B7686;
+    --border: #D5DBE3;
+    --hairline: #E6EAF0;
+    --good: #0CA30C;
+    --good-text: #006300;
+    --good-bg: #E6F4E6;
+    --critical: #D03B3B;
+    --critical-text: #A82525;
+    --critical-bg: #FBE9E9;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+/*Column layout so the footer stays at the bottom of short pages*/
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin: 0;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--page-bg);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p {
+    margin: 0;
+}
+
+a {
+    color: var(--main-color-primary);
+    text-decoration: none;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+a:focus-visible, button:focus-visible {
+    outline: 3px solid var(--main-color-bright);
+    outline-offset: 2px;
+}
+
+/* Header */
+.app-header {
+    color: var(--main-color-text);
+    background: var(--main-color-primary);
+}
+
+.app-header-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 24px;
+    max-width: 1112px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+.app-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--main-color-text);
+}
+
+.app-brand img {
+    display: block;
+}
+
+.app-nav {
+    display: flex;
+    gap: 8px;
+}
+
+/*The current page is underlined in the bright team colour*/
+.app-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 64px;
+    padding: 0 8px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.78);
+    border-bottom: 3px solid transparent;
+    border-top: 3px solid transparent;
+}
+
+.app-nav a:hover {
+    color: var(--main-color-text);
+}
+
+.app-nav a[aria-current="page"] {
+    color: var(--main-color-text);
+    border-bottom-color: var(--main-color-bright);
+}
+
+/*Five links fit across a phone*/
+@media (max-width: 480px) {
+    .app-nav {
+        gap: 0;
+    }
+
+    .app-nav a {
+        padding: 0 5px;
+        font-size: 14px;
+    }
+}
+
+/* Page */
+.app-main {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: 1112px;
+    margin: 0 auto;
+    padding: 32px 16px 56px;
+}
+
+.breadcrumb {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: var(--ink-muted);
+}
+
+.breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.page-header {
+    margin-bottom: 24px;
+}
+
+.page-title {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+}
+
+.page-lede {
+    max-width: 680px;
+    margin-top: 6px;
+    font-size: 16px;
+    color: var(--ink-secondary);
+}
+
+.section-title {
+    margin: 32px 0 12px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.card {
+    margin-bottom: 24px;
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(20, 32, 46, 0.06);
+}
+
+.card-title {
+    margin-bottom: 4px;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.card-caption {
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: var(--ink-secondary);
+}
+
+/* Buttons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 20px;
+    font-size: 15px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.btn-primary {
+    color: var(--main-color-text);
+    background: var(--main-color-primary);
+}
+
+.btn-primary:hover {
+    background: var(--main-color-dark);
+}
+
+.btn-secondary {
+    color: var(--ink);
+    background: var(--surface);
+    border-color: var(--border);
+}
+
+.btn-secondary:hover {
+    background: var(--page-bg);
+}
+
+/* Report criteria: one row of fields that wraps on narrow screens */
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px;
+}
+
+.field {
+    display: flex;
+    flex: 1 1 150px;
+    flex-direction: column;
+}
+
+.field label {
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.field input,
+.field select {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+/*Same chevron in every browser instead of the native arrow*/
+.field select {
+    padding-right: 36px;
+    appearance: none;
+    background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%234A5666' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;
+    cursor: pointer;
+}
+
+/*Safari shows today's date in an empty date field in light blue, set with
+  -webkit-text-fill-color (plain color doesn't change it). Same ink as the other fields.*/
+.field input[type="date"]::-webkit-datetime-edit-year-field,
+.field input[type="date"]::-webkit-datetime-edit-month-field,
+.field input[type="date"]::-webkit-datetime-edit-day-field {
+    -webkit-text-fill-color: var(--ink);
+}
+
+/*Hints are all the same grey: placeholders, and empty date fields (is-empty is set by the report page)*/
+.field input::placeholder {
+    color: var(--ink-muted);
+    opacity: 1;
+}
+
+.field input[type="date"].is-empty::-webkit-datetime-edit-year-field,
+.field input[type="date"].is-empty::-webkit-datetime-edit-month-field,
+.field input[type="date"].is-empty::-webkit-datetime-edit-day-field {
+    -webkit-text-fill-color: var(--ink-muted);
+}
+
+.field input[aria-invalid="true"] {
+    border-color: var(--critical);
+}
+
+/*Full width, so it sits on its own line above the buttons*/
+.form-error {
+    display: flex;
+    flex-basis: 100%;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--critical-text);
+}
+
+.field input:focus,
+.field select:focus {
+    outline: none;
+    border-color: var(--main-color-primary);
+    box-shadow: 0 0 0 3px var(--main-color-bright);
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+}
+
+/* Results */
+.results-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 8px 0 16px;
+}
+
+.results-heading h2 {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.results-meta {
+    color: var(--ink-secondary);
+}
+
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.tiles .card {
+    margin-bottom: 0;
+    padding: 20px 24px;
+}
+
+.tile-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--ink-secondary);
+}
+
+.tile-value {
+    margin-top: 4px;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.tile-note {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--ink-secondary);
+}
+
+.icon-good {
+    color: var(--good);
+}
+
+.icon-critical {
+    color: var(--critical);
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--ink-secondary);
+}
+
+.legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+}
+
+/* Same colours as the bars in the chart script */
+.swatch-pass {
+    background: var(--main-color-primary);
+}
+
+.swatch-fail {
+    background: var(--critical);
+}
+
+/* Fixed height includes the x-axis labels, so the card never scrolls */
+.chart {
+    position: relative;
+    height: 320px;
+}
+
+/* Tables */
+.table-wrap {
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table th {
+    padding: 0 12px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    vertical-align: bottom;
+    white-space: nowrap;
+    color: var(--ink-secondary);
+    border-bottom: 1px solid var(--border);
+}
+
+.data-table td {
+    padding: 12px;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.data-table tbody tr:hover {
+    background: var(--page-bg);
+}
+
+.data-table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.unit {
+    font-weight: 400;
+    color: var(--ink-muted);
+}
+
+/* PASS/FAIL never relies on colour alone: icon + text in every badge */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 20px;
+    border-radius: 999px;
+}
+
+.badge-pass {
+    color: var(--good-text);
+    background: var(--good-bg);
+}
+
+.badge-fail {
+    color: var(--critical-text);
+    background: var(--critical-bg);
+}
+
+/* No results, and the error page */
+.empty-state {
+    padding: 48px 24px;
+    text-align: center;
+}
+
+.empty-icon {
+    margin-bottom: 12px;
+    font-size: 28px;
+    color: var(--ink-muted);
+}
+
+.empty-title {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.empty-hint {
+    margin-top: 4px;
+    color: var(--ink-secondary);
+}
+
+.empty-state .btn {
+    margin-top: 20px;
+}
+
+/* Link cards (home and reports pages) */
+.link-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+}
+
+a.link-card {
+    display: block;
+    margin-bottom: 0;
+    color: var(--ink);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+a.link-card:hover {
+    border-color: var(--main-color-bright);
+    box-shadow: 0 6px 20px rgba(20, 32, 46, 0.10);
+}
+
+.link-card .card-caption {
+    margin-bottom: 0;
+}
+
+.link-cta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    font-weight: 600;
+    color: var(--main-color-primary);
+}
+
+/* Report file toast, bottom right: the panel when open, otherwise a small tab that opens it */
+.toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 10;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.toast-panel,
+.toast.is-open .toast-tab {
+    display: none;
+}
+
+.toast.is-open .toast-panel {
+    display: block;
+}
+
+.toast-panel {
+    width: 380px;
+    max-width: calc(100vw - 32px);
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(20, 32, 46, 0.18);
+    animation: toast-up 0.25s ease-out;
+}
+
+.toast-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(20, 32, 46, 0.15);
+    cursor: pointer;
+    animation: toast-up 0.25s ease-out;
+}
+
+.toast-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.toast-close {
+    width: 28px;
+    height: 28px;
+    margin-left: auto;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--ink-muted);
+    background: none;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.toast-close:hover {
+    color: var(--ink);
+    background: var(--page-bg);
+}
+
+.toast-file {
+    margin-top: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    word-break: break-all;
+}
+
+.toast-folder {
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--ink-secondary);
+    word-break: break-all;
+}
+
+.toast-copy {
+    margin-top: 12px;
+}
+
+.btn-small {
+    height: 32px;
+    padding: 0 12px;
+    font-size: 14px;
+}
+
+@keyframes toast-up {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+}
+
+/*Room under the footer so the tab never covers its text*/
+body:has(.toast) .app-footer-inner {
+    padding-bottom: 80px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast-panel, .toast-tab {
+        animation: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .toast {
+        right: 16px;
+        bottom: 16px;
+    }
+}
+
+/* Footer */
+.app-footer {
+    border-top: 1px solid var(--hairline);
+    background: var(--surface);
+}
+
+.app-footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+    max-width: 1112px;
+    margin: 0 auto;
+    padding: 20px 16px;
+    font-size: 14px;
+    color: var(--ink-muted);
+}
+
+/* Printing: just the report, landscape so the whole table fits */
+.print-only {
+    display: none;
+}
+
+@media print {
+    @page {
+        size: landscape;
+        margin: 12mm;
+    }
+
+    body {
+        background: #fff;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .app-header, .app-footer, .no-print {
+        display: none !important;
+    }
+
+    .print-only {
+        display: block;
+    }
+
+    .app-main {
+        max-width: none;
+        padding: 0;
+    }
+
+    .card {
+        box-shadow: none;
+    }
+
+    .tiles, .chart-card, .data-table tr {
+        break-inside: avoid;
+    }
+
+    /*The page script redraws the chart for paper; this keeps it inside the margins*/
+    .chart {
+        height: auto;
+    }
+
+    .chart canvas {
+        max-width: 100% !important;
+        height: auto !important;
+    }
+
+    /*Tighter table so all ten columns fit across the page*/
+    .table-wrap {
+        overflow: visible;
+    }
+
+    .data-table th, .data-table td {
+        padding: 6px 8px;
+        font-size: 12px;
+    }
+}
+
+/* Load sheet crud pages */
+.list-actions {
+    margin-bottom: 16px;
+}
+
+.alert {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+.alert-success {
+    color: var(--good-text);
+    background: var(--good-bg);
+}
+
+.alert-error {
+    color: var(--critical-text);
+    background: var(--critical-bg);
+}
+
+.btn-danger {
+    color: var(--critical-text);
+    background: var(--surface);
+    border-color: var(--critical);
+}
+
+.btn-danger:hover {
+    background: var(--critical-bg);
+}
+
+.row-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.field-error {
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--critical-text);
+}
+
+/* Add/update form: a grid, so the inputs stay level when a field shows an error message */
+.crud-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    align-items: start;
+    gap: 16px;
+}
+
+.crud-form .form-error,
+.crud-form .actions {
+    grid-column: 1 / -1;
+}
+
+.crud-form .actions {
+    display: flex;
+    gap: 12px;
+}
+
+/* Live flights: cards of details, side by side when there's room */
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    align-items: start;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.detail-grid .card {
+    margin-bottom: 0;
+}
+
+.plane-photo {
+    display: block;
+    width: 100%;
+    margin-bottom: 16px;
+    border-radius: 8px;
+}
+
+.detail-list {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 20px;
+    margin: 0;
+}
+
+.detail-list dt {
+    color: var(--ink-secondary);
+}
+
+.detail-list dd {
+    margin: 0;
+    font-weight: 500;
+}
+
+/* Live flights map (z-index keeps Leaflet's layers inside the card) */
+.flight-map {
+    position: relative;
+    z-index: 0;
+    height: 480px;
+    border-radius: 8px;
+}
+
+.plane-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: var(--main-color-primary);
+    text-shadow: 0 0 3px #fff, 0 0 3px #fff;
+}

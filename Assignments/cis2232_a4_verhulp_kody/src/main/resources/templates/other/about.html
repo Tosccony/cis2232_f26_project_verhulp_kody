@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(#{about})}"></head>
+<body>
+<header th:replace="~{fragments/navHeader :: navbar('about')}"></header>
+
+<main class="app-main">
+    <div class="page-header">
+        <h1 class="page-title" th:text="#{about}">About</h1>
+        <p class="page-lede">CIS-2232 project, Fall 2026.</p>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Project team</div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Role</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>Ben Proulx</td>
+                    <td>Business Client</td>
+                </tr>
+                <tr>
+                    <td>Kody Verhulp</td>
+                    <td>Lead Developer</td>
+                </tr>
+                <tr>
+                    <td>Nick Brown</td>
+                    <td>Quality Control</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>
