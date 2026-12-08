@@ -116,6 +116,23 @@ Validation on add and update (the form is shown again with a message under each 
 Built with Spring MVC (`LoadSheetController`), Spring Data JPA (`LoadSheet` entity and `LoadSheetRepository`) and Spring Validation (annotations on the entity, plus `LoadSheetValidationBO` for the date check).
 
 ---
+## Live Flights (Assignment 4) ##
+
+The **Live Flights** menu link shows the planes in the air near an airport right now, using two free apis (no key needed):
+
+| API | Called with | Gives |
+|---|---|---|
+| [adsb.fi](https://github.com/adsbfi/opendata) | The airport's position and a distance, or one plane's hex code | Every plane there: flight, plane, registration, owner, altitude, speed, heading, position, distance |
+| [adsbdb.com](https://www.adsbdb.com) | The hex code and flight number from adsb.fi | The plane's owner and photo, and the flight's route: the airline, and the airports it goes from and to |
+
+1. Choose an airport and a distance, then **Find flights**: the planes are listed, closest first.
+2. **View** on a row shows that plane's photo, where it is now, its airline and its route.
+
+Everything shown on the pages is also displayed to the console. Anything an api doesn't have is shown as Unknown, and a message is shown if an api can't be reached.
+
+Built with `FlightController`, `FlightBO` (calls the apis and reads the json with Gson), `CisUtilityNetwork` (the http request) and the `Flight`, `FlightDetails` and `SearchAirport` entities. The copy handed in is `Assignments/cis2232_a4_verhulp_kody`.
+
+---
 ## REST API (Sprint 4) ##
 
 The load sheets can be used by other programs through a REST API. The path follows the class standard, `/api/[Entity]Service/v1/[entities]`:
