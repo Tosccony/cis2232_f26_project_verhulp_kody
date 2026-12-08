@@ -125,12 +125,12 @@ The **Live Flights** menu link shows the planes in the air near an airport right
 | [adsb.fi](https://github.com/adsbfi/opendata) | The airport's position and a distance, or one plane's hex code | Every plane there: flight, plane, registration, owner, altitude, speed, heading, position, distance |
 | [adsbdb.com](https://www.adsbdb.com) | The hex code and flight number from adsb.fi | The plane's owner and photo, and the flight's route: the airline, and the airports it goes from and to |
 
-1. Choose an airport and a distance, then **Find flights**: the planes are listed, closest first.
+1. Choose an airport and a distance, then **Find flights**: the planes are shown on a live map and listed, closest first. The map asks for new positions every 10 seconds, and in between moves each plane along its heading at its own speed.
 2. **View** on a row shows that plane's photo, where it is now, its airline and its route.
 
 Everything shown on the pages is also displayed to the console. Anything an api doesn't have is shown as Unknown, and a message is shown if an api can't be reached.
 
-Built with `FlightController`, `FlightBO` (calls the apis and reads the json with Gson), `CisUtilityNetwork` (the http request) and the `Flight`, `FlightDetails` and `SearchAirport` entities. The copy handed in is `Assignments/cis2232_a4_verhulp_kody`.
+Built with `FlightController`, `FlightBO` (calls the apis and reads the json with Gson), `CisUtilityNetwork` (the http request), `flightMap.js` (the map, using Leaflet and OpenStreetMap) and the `Flight`, `FlightDetails` and `SearchAirport` entities. The copy handed in is `Assignments/cis2232_a4_verhulp_kody`.
 
 ---
 ## REST API (Sprint 4) ##

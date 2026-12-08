@@ -7,12 +7,16 @@ import ca.hccis.loadsheet.entity.SearchAirport;
 import com.google.gson.JsonParseException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.util.List;
@@ -66,11 +70,34 @@ public class FlightController {
             System.out.println("\n" + flights.size() + " flights within " + distance + " nm of " + airport.getCity());
             flights.forEach(flight -> System.out.println("\n" + flight));
             model.addAttribute("flights", flights);
+            model.addAttribute("flightsJson", FlightBO.toJson(flights));
         } catch (IOException | JsonParseException e) {
             logger.error("Live flights search failed", e);
             model.addAttribute("messageError", "The live flights service isn't answering. Please try again in a minute.");
         }
         return "flights/list";
+    }
+
+    /**
+     * The planes near an airport as json. The map on the page asks for this every few seconds so it can
+     * move the planes; only the number of flights goes to the console.
+     *
+     * @param airport  airport to search around
+     * @param distance how far to search, in nautical miles
+     * @return the planes as json, or 502 Bad Gateway when the api can't be reached
+     * @author Kody Verhulp
+     * @since 20261207
+     */
+    @GetMapping(value = "/data", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public String data(@RequestParam SearchAirport airport, @RequestParam int distance) {
+        try {
+            List<Flight> flights = FlightBO.findNearby(airport, Math.clamp(distance, 1, MAX_DISTANCE));
+            System.out.println("Map updated: " + flights.size() + " flights near " + airport.getCity());
+            return FlightBO.toJson(flights);
+        } catch (IOException | JsonParseException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "The live flights service isn't answering", e);
+        }
     }
 
     /**
