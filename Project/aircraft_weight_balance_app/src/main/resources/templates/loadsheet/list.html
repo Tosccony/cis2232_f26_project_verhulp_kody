@@ -21,15 +21,34 @@
         <a class="btn btn-primary" th:href="@{/loadsheet/add}"><i class="fas fa-plus"></i>Add load sheet</a>
     </div>
 
-    <div class="card empty-state" th:if="${#lists.isEmpty(loadSheets)}">
+    <!--Search by tail number or pilot (LoadSheetRepository find-by method)-->
+    <form class="card filters" th:action="@{/loadsheet}" method="get" role="search">
+        <div class="field">
+            <label for="search">Search by aircraft or pilot</label>
+            <input type="text" id="search" name="search" maxlength="100" placeholder="Part of a tail number or pilot name, e.g. KDV or Alex"
+                   th:value="${search}">
+        </div>
+        <div class="actions">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i>Search</button>
+            <a class="btn btn-secondary" th:href="@{/loadsheet}" th:if="${search != null}">Show all</a>
+        </div>
+    </form>
+
+    <div class="card empty-state" th:if="${#lists.isEmpty(loadSheets) and search == null}">
         <div class="empty-icon"><i class="fas fa-plane"></i></div>
         <div class="empty-title">No load sheets yet</div>
         <div class="empty-hint">Use Add load sheet to record the first flight.</div>
     </div>
 
+    <div class="card empty-state" th:if="${#lists.isEmpty(loadSheets) and search != null}">
+        <div class="empty-icon"><i class="fas fa-search"></i></div>
+        <div class="empty-title" th:text="|No load sheets match “${search}”|">No load sheets match</div>
+        <div class="empty-hint">Try part of a tail number or a pilot's name, or Show all.</div>
+    </div>
+
     <div class="card" th:unless="${#lists.isEmpty(loadSheets)}">
-        <div class="card-title">All load sheets</div>
-        <div class="card-caption">Most recent flight first. CG is in inches aft of the datum. Seat weights are on the Edit page.</div>
+        <div class="card-title" th:text="${search != null} ? |Load sheets matching “${search}”| : 'All load sheets'">All load sheets</div>
+        <div class="card-caption"><span th:if="${search != null}" th:text="|${#lists.size(loadSheets)} found. |"></span>Most recent flight first. CG is in inches aft of the datum. Seat weights are on the Edit page.</div>
         <div class="table-wrap">
             <table class="data-table">
                 <thead>

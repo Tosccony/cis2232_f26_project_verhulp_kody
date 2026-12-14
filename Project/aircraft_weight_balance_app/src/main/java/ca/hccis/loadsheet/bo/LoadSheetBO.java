@@ -17,6 +17,7 @@ public class LoadSheetBO {
     public static final double FUEL_WEIGHT_PER_GALLON = 6.0;
     public static final double MAX_GROSS_WEIGHT = 2550;
     public static final double MAX_BAGGAGE_WEIGHT = 120;
+    public static final double USABLE_FUEL_CAPACITY = 53;
     public static final double AFT_CG_LIMIT = 47.3;
     public static final double FORWARD_CG_LIMIT_LIGHT = 35.0;
     public static final double FORWARD_CG_LIMIT_AT_MAX_GROSS = 41.0;

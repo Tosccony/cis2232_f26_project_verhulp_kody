@@ -97,6 +97,7 @@ The **Load Sheets** menu link lists every load sheet, most recent flight first, 
 | Function | How |
 |---|---|
 | List | All load sheets in a table: flight date, aircraft, pilot, front seats, rear seats, baggage, fuel, total weight, CG and a PASS/FAIL badge |
+| Search | **Search by aircraft or pilot** above the table lists only the load sheets whose tail number or pilot name contains the text, in any case (e.g. `kdv` finds CGKDV, `alex` finds Alex Martin), with how many were found. **Show all** clears it. The search runs in the database through `LoadSheetRepository.findByTailNumberContainingIgnoreCaseOrPilotNameContainingIgnoreCaseOrderByFlightDateDescLoadSheetIdDesc` |
 | Add | **Add load sheet** opens a form for the 8 entries: flightDate, tailNumber, pilotName, emptyWeight, emptyArm, frontSeatWeight, rearSeatWeight, baggageWeight, fuelLoaded |
 | Update | **Edit** on a row opens the same form filled in; **Save changes** updates that load sheet |
 | Delete | **Delete** on a row, after a confirmation, removes that load sheet |
@@ -111,9 +112,10 @@ Validation on add and update (the form is shown again with a message under each 
 | tailNumber | Required; at most 10 characters |
 | pilotName | Required; at most 100 characters |
 | emptyWeight, emptyArm | A number greater than 0 |
-| frontSeatWeight, rearSeatWeight, baggageWeight, fuelLoaded | A number, 0 or more |
+| frontSeatWeight, rearSeatWeight, baggageWeight | A number, 0 or more |
+| fuelLoaded | A number, 0 or more; **business rule:** not more than the 53 US gallons the Cessna 172S tanks hold ("can not be more than the 53 US gal the tanks hold") |
 
-Built with Spring MVC (`LoadSheetController`), Spring Data JPA (`LoadSheet` entity and `LoadSheetRepository`) and Spring Validation (annotations on the entity, plus `LoadSheetValidationBO` for the date check).
+Built with Spring MVC (`LoadSheetController`), Spring Data JPA (`LoadSheet` entity and `LoadSheetRepository`) and Spring Validation (annotations on the entity). The business rules the annotations can't check (a real flight date that isn't in the future, and fuel within the tank capacity) are in `LoadSheetValidationBO.validate`, which the form, the REST services and GraphQL all use.
 
 ---
 ## Live Flights (Assignment 4) ##
@@ -226,6 +228,6 @@ Import `Project/postman/aircraft_weight_balance.postman_collection.json` into Po
 
 ### Unit tests ###
 
-`LoadSheetServiceTest` calls the REST services through Spring MVC with a mocked repository (no database): a valid add returns 201 with the calculated values, invalid data returns 400 with the messages and isn't saved, a body that isn't JSON returns 400, and a missing id returns 404. `LoadSheetBOTest` tests the calculation. Run them all with `mvn test`.
+`LoadSheetServiceTest` calls the REST services through Spring MVC with a mocked repository (no database): a valid add returns 201 with the calculated values, invalid data returns 400 with the messages and isn't saved, a body that isn't JSON returns 400, and a missing id returns 404. `LoadSheetBOTest` has the two tests of the calculation: the topic document's worked example (2495 lb, CG 43.26 in, PASS) and the same load with full tanks (2573 lb, over the 2550 lb maximum, FAIL). Run them all with `mvn test`.
 
 Built with Spring Web (`LoadSheetService`, `LoadSheetSecureService`), Spring Security OAuth2 Resource Server (`SecurityConfig`), springdoc-openapi (Swagger) and Spring for GraphQL (`LoadSheetGraphQLController`).

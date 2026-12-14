@@ -13,8 +13,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 public class BaseController {
 
     /**
-     * Send the user to the welcome view
+     * Send the user to the welcome view.
      *
+     * @return the home view
      * @since 20220624
      * @author BJM
      */
@@ -26,6 +27,7 @@ public class BaseController {
     /**
      * Send the user to the about view.
      *
+     * @return the about view
      * @since 20220624
      * @author BJM
      */

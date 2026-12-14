@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Validation the annotations on LoadSheet can't do.
+ * Business rule validation: the checks the annotations on LoadSheet can't do.
  *
  * @author Kody Verhulp
  * @since 20261120
@@ -41,8 +41,45 @@ public class LoadSheetValidationBO {
     }
 
     /**
+     * Business rule: the fuel loaded can't be more than the Cessna 172S tanks hold (53 US gallons usable,
+     * from the topic document). A blank or negative amount is left to the annotations on LoadSheet.
+     *
+     * @param fuelLoaded US gallons
+     * @return the error message, or null when the amount is fine
+     * @author Kody Verhulp
+     * @since 20261213
+     */
+    public static String validateFuelLoaded(Double fuelLoaded) {
+        if (fuelLoaded != null && fuelLoaded > LoadSheetBO.USABLE_FUEL_CAPACITY) {
+            return String.format("can not be more than the %.0f US gal the tanks hold",
+                    LoadSheetBO.USABLE_FUEL_CAPACITY);
+        }
+        return null;
+    }
+
+    /**
+     * Run the business rules above (flight date, fuel capacity) and add any errors to bindingResult, so they
+     * show under the field the same way as the annotation messages. Used by the form, REST and GraphQL.
+     *
+     * @param loadSheet     the load sheet that was entered or sent
+     * @param bindingResult the results of the annotation checks
+     * @author Kody Verhulp
+     * @since 20261213
+     */
+    public static void validate(LoadSheet loadSheet, BindingResult bindingResult) {
+        String dateError = validateFlightDate(loadSheet.getFlightDate());
+        if (dateError != null) {
+            bindingResult.rejectValue("flightDate", "flightDate.invalid", dateError);
+        }
+        String fuelError = validateFuelLoaded(loadSheet.getFuelLoaded());
+        if (fuelError != null) {
+            bindingResult.rejectValue("fuelLoaded", "fuelLoaded.overCapacity", fuelError);
+        }
+    }
+
+    /**
      * Every validation message for a load sheet sent to the REST service or GraphQL: the annotation
-     * checks already in bindingResult, plus the flight date check above (added to bindingResult).
+     * checks already in bindingResult, plus the business rules (added to bindingResult by validate).
      *
      * @param loadSheet     the load sheet that was sent
      * @param bindingResult the results of the annotation checks
@@ -52,10 +89,7 @@ public class LoadSheetValidationBO {
      * @since 20261204
      */
     public static Map<String, String> getErrors(LoadSheet loadSheet, BindingResult bindingResult) {
-        String dateError = validateFlightDate(loadSheet.getFlightDate());
-        if (dateError != null) {
-            bindingResult.rejectValue("flightDate", "flightDate.invalid", dateError);
-        }
+        validate(loadSheet, bindingResult);
         Map<String, String> errors = new TreeMap<>();
         for (FieldError error : bindingResult.getFieldErrors()) {
             errors.merge(error.getField(), error.getDefaultMessage(), (first, second) -> first + "; " + second);

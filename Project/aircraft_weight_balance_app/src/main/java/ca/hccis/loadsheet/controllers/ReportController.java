@@ -44,7 +44,7 @@ public class ReportController {
     /**
      * Send the user to the aircraft loading history report input view.
      *
-     * @param model
+     * @param model holds the empty criteria and the aircraft for the drop-down
      * @return view for the report
      * @throws SQLException if the aircraft list can't be read (shown on the error page)
      * @author Kody Verhulp
@@ -62,7 +62,7 @@ public class ReportController {
      * Process the aircraft loading history report. The load sheets matching the criteria are
      * selected using jdbc, written to a file, and shown on the same view as the input form.
      *
-     * @param model
+     * @param model       holds the aircraft for the drop-down, the results and the report file's name
      * @param reportInput Object containing the criteria for the report
      * @return view to show the report
      * @throws SQLException if the database can't be read (shown on the error page)
