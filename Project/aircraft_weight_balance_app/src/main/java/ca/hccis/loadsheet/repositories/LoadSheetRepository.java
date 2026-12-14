@@ -24,4 +24,18 @@ public interface LoadSheetRepository extends CrudRepository<LoadSheet, Integer> 
      * @since 20261120
      */
     List<LoadSheet> findAllByOrderByFlightDateDescLoadSheetIdDesc();
+
+    /**
+     * Search on fields other than the id: the load sheets whose tail number or pilot name contains the text
+     * (any case), most recent flight first. Used by the search box on the load sheets list. Spring escapes
+     * % and _ in the text, so they are searched for as ordinary characters.
+     *
+     * @param tailNumber text to find in the tail number
+     * @param pilotName  text to find in the pilot name (the list passes the same search text for both)
+     * @return the matching load sheets
+     * @author Kody Verhulp
+     * @since 20261213
+     */
+    List<LoadSheet> findByTailNumberContainingIgnoreCaseOrPilotNameContainingIgnoreCaseOrderByFlightDateDescLoadSheetIdDesc(
+            String tailNumber, String pilotName);
 }

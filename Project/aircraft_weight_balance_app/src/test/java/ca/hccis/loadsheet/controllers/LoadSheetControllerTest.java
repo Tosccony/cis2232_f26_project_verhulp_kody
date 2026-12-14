@@ -14,6 +14,7 @@ import org.springframework.web.servlet.view.RedirectView;
 
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -104,6 +105,32 @@ public class LoadSheetControllerTest {
                 .andExpect(view().name("loadsheet/add"))
                 .andExpect(model().attributeHasFieldErrors("loadSheet", "flightDate"));
         verify(repository, never()).save(any());
+    }
+
+    @Test
+    public void fuelOverTheTankCapacityIsNotSaved() throws Exception {
+        submit(form("fuelLoaded", "60"))
+                .andExpect(view().name("loadsheet/add"))
+                .andExpect(model().attributeHasFieldErrors("loadSheet", "fuelLoaded"));
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    public void searchUsesTheFindByMethodWithTheTrimmedText() throws Exception {
+        when(repository.findByTailNumberContainingIgnoreCaseOrPilotNameContainingIgnoreCaseOrderByFlightDateDescLoadSheetIdDesc(
+                "kdv", "kdv")).thenReturn(List.of(new LoadSheet()));
+        mockMvc.perform(MockMvcRequestBuilders.get("/loadsheet").param("search", "  kdv "))
+                .andExpect(view().name("loadsheet/list"))
+                .andExpect(model().attribute("search", "kdv"))
+                .andExpect(model().attribute("loadSheets", org.hamcrest.Matchers.hasSize(1)));
+        verify(repository, never()).findAllByOrderByFlightDateDescLoadSheetIdDesc();
+    }
+
+    @Test
+    public void blankSearchListsThemAll() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.get("/loadsheet").param("search", " "))
+                .andExpect(model().attributeDoesNotExist("search"));
+        verify(repository).findAllByOrderByFlightDateDescLoadSheetIdDesc();
     }
 
     @Test

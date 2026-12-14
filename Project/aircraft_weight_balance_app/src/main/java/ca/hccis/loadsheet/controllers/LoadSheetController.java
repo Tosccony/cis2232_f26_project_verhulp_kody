@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
@@ -35,29 +36,46 @@ public class LoadSheetController {
 
     private final LoadSheetRepository loadSheetRepository;
 
+    /**
+     * Spring passes in the repository it built for the load_sheet table.
+     *
+     * @param loadSheetRepository the Spring Data JPA repository for load sheets
+     * @author Kody Verhulp
+     * @since 20261120
+     */
     @Autowired
     public LoadSheetController(LoadSheetRepository loadSheetRepository) {
         this.loadSheetRepository = loadSheetRepository;
     }
 
     /**
-     * List all of the load sheets.
+     * List the load sheets, most recent flight first. With search text, only the load sheets whose tail
+     * number or pilot name contains it are listed (Sprint 5: search by a field other than the id).
      *
-     * @param model
+     * @param search text to look for in the tail number or pilot name; blank or missing lists them all
+     * @param model  holds the load sheets, and the search text when there is one
      * @return the list view
      * @author Kody Verhulp
      * @since 20261120
      */
     @GetMapping("")
-    public String list(Model model) {
-        model.addAttribute("loadSheets", loadSheetRepository.findAllByOrderByFlightDateDescLoadSheetIdDesc());
+    public String list(@RequestParam(required = false) String search, Model model) {
+        if (search == null || search.isBlank()) {
+            model.addAttribute("loadSheets", loadSheetRepository.findAllByOrderByFlightDateDescLoadSheetIdDesc());
+        } else {
+            search = search.trim();
+            model.addAttribute("loadSheets", loadSheetRepository
+                    .findByTailNumberContainingIgnoreCaseOrPilotNameContainingIgnoreCaseOrderByFlightDateDescLoadSheetIdDesc(
+                            search, search));
+            model.addAttribute("search", search);
+        }
         return "loadsheet/list";
     }
 
     /**
      * Show the form with a blank load sheet. The flight date starts as today.
      *
-     * @param model
+     * @param model holds the new load sheet for the form
      * @return the add/update view
      * @author Kody Verhulp
      * @since 20261120
@@ -73,7 +91,9 @@ public class LoadSheetController {
     /**
      * Show the form filled in with an existing load sheet.
      *
-     * @param id the load sheet to update
+     * @param id                 the load sheet to update
+     * @param model              holds the load sheet for the form
+     * @param redirectAttributes carries the message back to the list when the load sheet doesn't exist
      * @return the add/update view, or the list with a message if there is no such load sheet
      * @author Kody Verhulp
      * @since 20261120
@@ -91,10 +111,11 @@ public class LoadSheetController {
 
     /**
      * Process the add and the update form. A load sheet with no id is added, one with an id is updated.
-     * If the entries are not valid the form is shown again with the messages.
+     * If the entries are not valid (annotations or business rules) the form is shown again with the messages.
      *
-     * @param loadSheet     what the user entered
-     * @param bindingResult the validation results
+     * @param loadSheet          what the user entered
+     * @param bindingResult      the validation results
+     * @param redirectAttributes carries the confirmation message, with the calculated details, to the list
      * @return the list when saved, otherwise the form
      * @author Kody Verhulp
      * @since 20261120
@@ -103,10 +124,8 @@ public class LoadSheetController {
     public String submit(@Valid @ModelAttribute("loadSheet") LoadSheet loadSheet, BindingResult bindingResult,
                          RedirectAttributes redirectAttributes) {
 
-        String dateError = LoadSheetValidationBO.validateFlightDate(loadSheet.getFlightDate());
-        if (dateError != null) {
-            bindingResult.rejectValue("flightDate", "flightDate.invalid", dateError);
-        }
+        //Business rules the annotations can't check: real date not in the future, fuel within tank capacity
+        LoadSheetValidationBO.validate(loadSheet, bindingResult);
         if (bindingResult.hasErrors()) {
             logger.info("Load sheet not saved: " + bindingResult.getErrorCount() + " validation error(s)");
             return "loadsheet/add";
@@ -127,7 +146,8 @@ public class LoadSheetController {
     /**
      * Delete a load sheet. A post, not a link, so a page being prefetched can't delete anything.
      *
-     * @param id the load sheet to delete
+     * @param id                 the load sheet to delete
+     * @param redirectAttributes carries the deleted or not found message to the list
      * @return redirect to the list
      * @author Kody Verhulp
      * @since 20261120

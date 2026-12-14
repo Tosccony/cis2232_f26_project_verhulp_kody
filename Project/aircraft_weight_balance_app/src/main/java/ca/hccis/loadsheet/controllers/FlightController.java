@@ -39,7 +39,7 @@ public class FlightController {
     /**
      * Send the user to the search form.
      *
-     * @param model
+     * @param model holds the airports for the drop-down and the default distance
      * @return view for live flights
      * @author Kody Verhulp
      * @since 20261207
@@ -53,7 +53,7 @@ public class FlightController {
     /**
      * Call the api for the planes near an airport, and show them under the search form.
      *
-     * @param model
+     * @param model    holds the search, the planes found, or the message when the api can't be reached
      * @param airport  airport to search around
      * @param distance how far to search, in nautical miles
      * @return view for live flights
@@ -103,8 +103,8 @@ public class FlightController {
     /**
      * Call both apis for one plane: where it is now, then its owner, photo and route.
      *
-     * @param model
-     * @param hex the plane's hex code, from the search results
+     * @param model holds the plane, its owner, photo and route, or the message when the api can't be reached
+     * @param hex   the plane's hex code, from the search results
      * @return view for the flight's details
      * @author Kody Verhulp
      * @since 20261207
